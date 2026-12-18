@@ -9,6 +9,9 @@ date: 2026-11-02
 > qwen3.5:2b-q4_K_M, exact match 0.875 vs qwen2.5:3b's 0.762 (McNemar p = 0.049), p95 1.5 s. Calls now send
 > `think=False`. The default stays qwen2.5:3b-instruct until a full eval and a test-split report confirm it
 > (docs/backlog.md).
+>
+> **Update, 2026-12-19:** Confirmed on dev and test; qwen3.5:2b-q4_K_M is the query model from slice 10
+> ([ADR 0023](0023-query-model-qwen35-2b.md)). Step 3 below names the original choice.
 
 **Chosen** (`query.py`, used by `service.search_page`):
 

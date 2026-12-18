@@ -44,7 +44,7 @@ under the result count), and the facets count the whole result set, not just the
 ## Results
 
 Measured on an Apple M1 Pro laptop with 16 GB. Enrichment uses `qwen2.5:7b-instruct` and query parsing
-`qwen2.5:3b-instruct`, both through Ollama, on the dev split of the golden set (280 products, 80 queries).
+`qwen3.5:2b-q4_K_M`, both through Ollama, on the dev split of the golden set (280 products, 80 queries).
 
 | | Result | Target | Where |
 |---|---|---|---|
@@ -53,9 +53,9 @@ Measured on an Apple M1 Pro laptop with 16 GB. Enrichment uses `qwen2.5:7b-instr
 | Attributes dropped for lack of evidence | **4.6%** | ≤ 5% | [eval report](evals/REPORT.md#enrichment-280-products) |
 | Valid JSON on the first try | **99.6%** | ≥ 98% | [eval report](evals/REPORT.md#enrichment-280-products) |
 | Products enriched per hour, one Ollama | **629** | ≥ 400 | [eval report](evals/REPORT.md#enrichment-280-products) |
-| Query parses exactly right | **0.763** | ≥ 0.75 | [eval report](evals/REPORT.md#query-parsing-80-queries) |
-| Search ranking (nDCG@10) | **0.824** | ≥ 0.72 | [eval report](evals/REPORT.md#search-80-queries-over-400-golden-products) |
-| Ranking gain over keyword search alone | **+0.111** | ≥ +0.08 | [eval report](evals/REPORT.md#search-80-queries-over-400-golden-products) |
+| Query parses exactly right | **0.875** | ≥ 0.75 | [eval report](evals/REPORT.md#query-parsing-80-queries) |
+| Search ranking (nDCG@10) | **0.829** | ≥ 0.72 | [eval report](evals/REPORT.md#search-80-queries-over-400-golden-products) |
+| Ranking gain over keyword search alone | **+0.117** | ≥ +0.08 | [eval report](evals/REPORT.md#search-80-queries-over-400-golden-products) |
 | Fast-path search p95, CI's perf smoke (500 searches, 5,000 products) | **33 ms** | ≤ 150 ms | [ADR 0021](docs/adr/0021-smaller-reranker.md) |
 | Chaos: 2,000 products, injected model and OpenSearch failures, a worker killed | **0 lost, 0 duplicated** | 0 | [challenges](docs/challenges.md) |
 | Live migrations on 299,545 products, search read throughout | **0 errors** in 1,296 requests | 0 | [migrations](docs/migrations.md) |
@@ -66,8 +66,8 @@ Where it falls short, reported as measured and never re-targeted:
 |---|---|---|---|
 | Right category path (hierarchical F1) | 0.886 | ≥ 0.90 | [eval report](evals/REPORT.md#enrichment-280-products) |
 | Right category among the 15 shown to the model | 0.900 | ≥ 0.97 | [eval report](evals/REPORT.md#enrichment-280-products) |
-| Filters read from queries (slot F1) | 0.657 | ≥ 0.90 | [eval report](evals/REPORT.md#query-parsing-80-queries) |
-| Searches with no results | 3.8% | ≤ 2% | [eval report](evals/REPORT.md#search-80-queries-over-400-golden-products) |
+| Filters read from queries (slot F1) | 0.827 | ≥ 0.90 | [eval report](evals/REPORT.md#query-parsing-80-queries) |
+| Searches with no results | 2.5% | ≤ 2% | [eval report](evals/REPORT.md#search-80-queries-over-400-golden-products) |
 | Cache-hit and model-path search p95, live on the full catalog | 1,876 ms / 3,630 ms | ≤ 180 ms / 3 s | [eval report](evals/REPORT.md#search-latency-1000-searches-on-the-catalog-live) |
 
 The live latency figures predate the current reranker ([ADR 0021](docs/adr/0021-smaller-reranker.md)), which cut
@@ -133,7 +133,7 @@ docker compose up -d --wait                    # Postgres, OpenSearch, Floci (lo
 uv run alembic upgrade head
 uv run python scripts/init_aws.py              # the feeds bucket and the queues, with dead-letter queues
 uv run python scripts/load_taxonomy.py         # embeds 5,595 taxonomy paths (~1 min on CPU)
-ollama pull qwen2.5:7b-instruct && ollama pull qwen2.5:3b-instruct   # enrichment and query models
+ollama pull qwen2.5:7b-instruct && ollama pull qwen3.5:2b-q4_K_M     # enrichment and query models
 uv run python scripts/seed.py --profile small  # 5,000 products from 50 seeded suppliers
 uv run python scripts/sync_index.py            # index them
 uv run uvicorn shelfsense_api.main:app --port 8020
