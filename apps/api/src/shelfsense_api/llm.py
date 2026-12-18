@@ -177,6 +177,9 @@ async def _ollama(config: ModelConfig, messages: list[dict[str, str]], schema: d
                 logprobs=config.logprobs,
                 options={"temperature": settings.llm_temperature, "num_ctx": config.num_ctx},
                 keep_alive=config.keep_alive,
+                # Models that can think (Qwen3.5, Gemma 4) do by default, which would spend the query budget on a
+                # reasoning trace. Ollama ignores it for models that can't think (qwen2.5, llama3.1).
+                think=False,
             )
     except TimeoutError:
         raise ModelError("model_timeout", f"no reply within {config.timeout_s:g}s") from None

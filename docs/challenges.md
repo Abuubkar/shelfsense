@@ -452,3 +452,37 @@ What each slice ran into: the problem, what we did, why, and the alternatives.
 - **Problem.** With JSON logging on, every search wrote two or three `POST http://…/products/_search` lines, and
   through the OTLP log handler they'd all reach Loki.
 - **What we did.** The `opensearch` logger is at WARNING, like `httpx` (Ledgerline's lesson).
+
+## Slice 9: newer query models (qwen3.5:2b and 4b)
+
+### Qwen3.5 would think on every query
+
+- **Problem.** Qwen3.5 (like Gemma 4) writes a reasoning trace by default, and `llm._ollama` never set `think`, so
+  a 2.5 s query budget would have gone on thinking.
+- **What we did.** Every call sends `think=False`, as Ledgerline does. Ollama ignores it for models that can't
+  think (it logs "relaxing thinking to nil" for qwen2.5), so qwen2.5's replies and recordings are unchanged: the
+  3B's parse numbers repeated exactly in the live rerun.
+
+### qwen3.5:4b timed out on every model parse
+
+- **Problem.** All 38 queries that reached qwen3.5:4b hit the 2.5 s limit, although it generates at ~36 tokens/s
+  on this Mac. The likely cause, not verified: llama.cpp re-processes the whole prompt for Qwen3.5's hybrid
+  attention instead of reusing the cached system prompt (Ollama logs "forcing full prompt re-processing" for such
+  models), and its prompt reading (~340 tokens/s) makes ~670 prompt tokens about 2 s on their own.
+- **What we did.** Reported as measured; no "no time limit" row, since a 4B that can't meet the limit isn't a
+  candidate for this path.
+
+### `ollama ps` under-reports Qwen3.5's memory
+
+- **Problem.** The sweep's memory column is `ollama ps` SIZE: 1.6 GB for qwen3.5:2b and 3.1 GB for qwen3.5:4b, where
+  the runner process holds ~2.4 and ~4.2 GB (measured outside this repo). Ledgerline found the same for gemma4.
+  Models that read images are counted without part of their weights.
+- **What we did.** Noted here; the column is right for the qwen2.5 models. Measuring the runner process instead is
+  how Ledgerline's sweep does it, if this column starts to decide anything.
+
+### The sweep left its last model loaded
+
+- **Problem.** The sweep unloads every model before running the next, but not after the last, so qwen3.5:4b held
+  its memory for its keep-alive after the run.
+- **What we did.** A live sweep now unloads everything when it finishes.
+
