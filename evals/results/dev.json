@@ -1,10 +1,10 @@
 {
   "split": "dev",
-  "mode": "replay",
-  "finished": "2026-11-04 04:38 UTC",
+  "mode": "live",
+  "finished": "2026-12-18 20:55 UTC",
   "models": {
     "enrich": "qwen2.5:7b-instruct",
-    "query": "qwen2.5:3b-instruct"
+    "query": "qwen3.5:2b-q4_K_M"
   },
   "prompts": {
     "enrich": "enrich/2",
@@ -30,16 +30,16 @@
       "served": "products_v2",
       "versions": {
         "products_v1": {
-          "ndcg10": 0.8225,
-          "mrr": 0.8875,
-          "zero_result_rate": 0.0375,
+          "ndcg10": 0.8275,
+          "mrr": 0.9004,
+          "zero_result_rate": 0.025,
           "ndcg10_by_tier": {
-            "head": 0.9765,
-            "torso": 0.8252,
-            "tail": 0.5672
+            "head": 0.9767,
+            "torso": 0.8301,
+            "tail": 0.58
           },
           "bm25_ndcg10": 0.7103,
-          "hybrid_rerank_ndcg10": 0.8754,
+          "hybrid_rerank_ndcg10": 0.876,
           "changed": [
             {
               "q": "backpack",
@@ -48,21 +48,33 @@
               "this": 0.8918
             },
             {
-              "q": "water bottle",
+              "q": "coffee table no glass",
+              "tier": "tail",
+              "served": 0.9216,
+              "this": 0.8977
+            },
+            {
+              "q": "wooden prayer beads",
+              "tier": "torso",
+              "served": 0.9842,
+              "this": 0.9617
+            },
+            {
+              "q": "skillet",
               "tier": "head",
               "served": 1.0,
-              "this": 0.9838
+              "this": 0.9896
             }
           ]
         },
         "products_v2": {
-          "ndcg10": 0.8235,
-          "mrr": 0.8875,
-          "zero_result_rate": 0.0375,
+          "ndcg10": 0.829,
+          "mrr": 0.9004,
+          "zero_result_rate": 0.025,
           "ndcg10_by_tier": {
             "head": 0.9789,
-            "torso": 0.8252,
-            "tail": 0.5672
+            "torso": 0.8309,
+            "tail": 0.5813
           },
           "bm25_ndcg10": 0.7123,
           "hybrid_rerank_ndcg10": 0.878
@@ -609,14 +621,14 @@
     },
     "parse": {
       "queries": 80,
-      "exact_match": 0.7625,
-      "slot_f1": 0.6567,
+      "exact_match": 0.875,
+      "slot_f1": 0.8267,
       "slots": {
         "colors": {
-          "f1": 0.875,
-          "tp": 7,
+          "f1": 0.7143,
+          "tp": 5,
           "fp": 2,
-          "fn": 0
+          "fn": 2
         },
         "exclude_colors": {
           "f1": 0.0,
@@ -625,16 +637,16 @@
           "fn": 0
         },
         "materials": {
-          "f1": 0.32,
-          "tp": 4,
+          "f1": 0.8947,
+          "tp": 17,
           "fp": 2,
-          "fn": 15
+          "fn": 2
         },
         "exclude_materials": {
-          "f1": 0.4,
-          "tp": 1,
-          "fp": 1,
-          "fn": 2
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 3
         },
         "price_min": {
           "f1": 0.0,
@@ -655,13 +667,13 @@
           "fn": 0
         },
         "size": {
-          "f1": 0.8,
-          "tp": 2,
+          "f1": 0.5,
+          "tp": 1,
           "fp": 1,
-          "fn": 0
+          "fn": 1
         }
       },
-      "keyword_f1": 0.9426,
+      "keyword_f1": 0.9362,
       "fast_path_rate": 0.525,
       "degraded_rate": 0.0,
       "sources": {
@@ -669,9 +681,9 @@
         "rules": 42
       },
       "p50_ms": 0,
-      "p95_ms": 1280,
-      "llm_p50_ms": 1223,
-      "llm_p95_ms": 1440,
+      "p95_ms": 1404,
+      "llm_p50_ms": 1359,
+      "llm_p95_ms": 1536,
       "misses": [
         {
           "q": "mesh office chair under $200",
@@ -680,40 +692,10 @@
           "want": "price_max=20000 materials=mesh"
         },
         {
-          "q": "stainless steel water bottle",
-          "source": "llm",
-          "got": "exclude_materials=stainless steel",
-          "want": "materials=stainless steel"
-        },
-        {
-          "q": "silicone phone case",
+          "q": "yellow cordless drill",
           "source": "llm",
           "got": "(none)",
-          "want": "materials=silicone"
-        },
-        {
-          "q": "wood bookcase",
-          "source": "llm",
-          "got": "(none)",
-          "want": "materials=wood"
-        },
-        {
-          "q": "glass coffee table",
-          "source": "llm",
-          "got": "(none)",
-          "want": "materials=glass"
-        },
-        {
-          "q": "canvas backpack",
-          "source": "llm",
-          "got": "(none)",
-          "want": "materials=canvas"
-        },
-        {
-          "q": "down sleeping bag",
-          "source": "llm",
-          "got": "(none)",
-          "want": "materials=down"
+          "want": "colors=yellow"
         },
         {
           "q": "wooden prayer beads",
@@ -722,40 +704,16 @@
           "want": "materials=wood"
         },
         {
-          "q": "leather luggage tag",
+          "q": "gold binoculars",
           "source": "llm",
           "got": "(none)",
-          "want": "materials=leather"
+          "want": "colors=gold"
         },
         {
-          "q": "aluminum suitcase",
+          "q": "safety gloves size XXL",
           "source": "llm",
-          "got": "(none)",
-          "want": "materials=aluminum"
-        },
-        {
-          "q": "rubber yoga mat",
-          "source": "llm",
-          "got": "(none)",
-          "want": "materials=rubber"
-        },
-        {
-          "q": "nylon safety gloves",
-          "source": "llm",
-          "got": "(none)",
-          "want": "materials=nylon"
-        },
-        {
-          "q": "wood drum sticks",
-          "source": "llm",
-          "got": "(none)",
-          "want": "materials=wood"
-        },
-        {
-          "q": "bamboo knitting needles",
-          "source": "llm",
-          "got": "(none)",
-          "want": "materials=bamboo"
+          "got": "size=US XXL",
+          "want": "size=alpha XXL"
         },
         {
           "q": "office chair no leather",
@@ -770,10 +728,10 @@
           "want": "exclude_materials=plastic"
         },
         {
-          "q": "26 cm cast iron pan",
+          "q": "coffee table no glass",
           "source": "llm",
-          "got": "size=US 26",
-          "want": "materials=cast iron"
+          "got": "(none)",
+          "want": "exclude_materials=glass"
         },
         {
           "q": "red wing boots",
@@ -792,14 +750,14 @@
     "search": {
       "queries": 80,
       "corpus": 400,
-      "ndcg10": 0.8235,
-      "mrr": 0.8875,
-      "zero_result_rate": 0.0375,
-      "ndcg10_over_bm25": 0.1112,
+      "ndcg10": 0.829,
+      "mrr": 0.9004,
+      "zero_result_rate": 0.025,
+      "ndcg10_over_bm25": 0.1167,
       "ndcg10_by_tier": {
         "head": 0.9789,
-        "torso": 0.8252,
-        "tail": 0.5672
+        "torso": 0.8309,
+        "tail": 0.5813
       },
       "ablation": {
         "BM25 only": {
@@ -875,20 +833,15 @@
           "judged": 80
         },
         "hybrid + rerank + parsed filters (shipped)": {
-          "ndcg10": 0.8235,
-          "mrr": 0.8875,
-          "zero_result_rate": 0.0375,
+          "ndcg10": 0.829,
+          "mrr": 0.9004,
+          "zero_result_rate": 0.025,
           "judged": 80
         }
       },
       "worst": [
         {
           "q": "backpak for kids",
-          "tier": "tail",
-          "ndcg10": 0
-        },
-        {
-          "q": "26 cm cast iron pan",
           "tier": "tail",
           "ndcg10": 0
         },
@@ -906,11 +859,6 @@
           "q": "office chair no leather",
           "tier": "tail",
           "ndcg10": 0.0765
-        },
-        {
-          "q": "stainless steel water bottle",
-          "tier": "torso",
-          "ndcg10": 0.0873
         },
         {
           "q": "water bottle not plastic",
@@ -931,6 +879,16 @@
           "q": "teliscope",
           "tier": "tail",
           "ndcg10": 0.4935
+        },
+        {
+          "q": "raincoat womens",
+          "tier": "tail",
+          "ndcg10": 0.5353
+        },
+        {
+          "q": "yellow cordless drill",
+          "tier": "torso",
+          "ndcg10": 0.5929
         }
       ]
     }
@@ -980,31 +938,31 @@
     },
     {
       "metric": "parse.exact_match",
-      "value": 0.7625,
+      "value": 0.875,
       "gate": ">= 0.75",
       "passed": true
     },
     {
       "metric": "parse.slot_f1",
-      "value": 0.6567,
+      "value": 0.8267,
       "gate": ">= 0.9",
       "passed": false
     },
     {
       "metric": "search.ndcg10",
-      "value": 0.8235,
+      "value": 0.829,
       "gate": ">= 0.72",
       "passed": true
     },
     {
       "metric": "search.ndcg10_over_bm25",
-      "value": 0.1112,
+      "value": 0.1167,
       "gate": ">= 0.08",
       "passed": true
     },
     {
       "metric": "search.zero_result_rate",
-      "value": 0.0375,
+      "value": 0.025,
       "gate": "<= 0.02",
       "passed": false
     },
@@ -1026,7 +984,5 @@
       "gate": "<= 180",
       "passed": false
     }
-  ],
-  "baseline_drops": [],
-  "newly_missed": []
+  ]
 }

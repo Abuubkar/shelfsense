@@ -1,10 +1,10 @@
 {
   "split": "test",
   "mode": "live",
-  "finished": "2026-11-03 10:10 UTC",
+  "finished": "2026-12-18 20:56 UTC",
   "models": {
     "enrich": "qwen2.5:7b-instruct",
-    "query": "qwen2.5:3b-instruct"
+    "query": "qwen3.5:2b-q4_K_M"
   },
   "prompts": {
     "enrich": "enrich/2",
@@ -404,31 +404,31 @@
     },
     "parse": {
       "queries": 40,
-      "exact_match": 0.65,
-      "slot_f1": 0.6275,
+      "exact_match": 0.8,
+      "slot_f1": 0.7719,
       "slots": {
         "colors": {
-          "f1": 0.9091,
-          "tp": 5,
-          "fp": 1,
-          "fn": 0
+          "f1": 0.7273,
+          "tp": 4,
+          "fp": 2,
+          "fn": 1
         },
         "exclude_colors": {
-          "f1": 1.0,
-          "tp": 1,
+          "f1": 0.0,
+          "tp": 0,
           "fp": 0,
-          "fn": 0
+          "fn": 1
         },
         "materials": {
-          "f1": 0.4,
-          "tp": 4,
+          "f1": 0.8571,
+          "tp": 12,
           "fp": 3,
-          "fn": 9
+          "fn": 1
         },
         "exclude_materials": {
           "f1": 0.0,
           "tp": 0,
-          "fp": 2,
+          "fp": 0,
           "fn": 3
         },
         "price_min": {
@@ -444,71 +444,41 @@
           "fn": 0
         },
         "gender": {
-          "f1": 0.8,
-          "tp": 2,
-          "fp": 0,
-          "fn": 1
-        },
-        "size": {
           "f1": 1.0,
-          "tp": 1,
+          "tp": 3,
           "fp": 0,
           "fn": 0
+        },
+        "size": {
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 1,
+          "fn": 1
         }
       },
-      "keyword_f1": 0.9048,
+      "keyword_f1": 0.9441,
       "fast_path_rate": 0.35,
       "degraded_rate": 0.0,
       "sources": {
         "llm": 26,
         "rules": 14
       },
-      "p50_ms": 1214,
-      "p95_ms": 1322,
-      "llm_p50_ms": 1230,
-      "llm_p95_ms": 1391,
+      "p50_ms": 1350,
+      "p95_ms": 1417,
+      "llm_p50_ms": 1360,
+      "llm_p95_ms": 1498,
       "misses": [
         {
-          "q": "bamboo toothbrush",
+          "q": "navy rain jacket size XL",
           "source": "llm",
-          "got": "(none)",
-          "want": "materials=bamboo"
+          "got": "colors=navy size=US XL",
+          "want": "colors=navy size=alpha XL"
         },
         {
-          "q": "aluminum tripod",
+          "q": "navy suitcase over $150",
           "source": "llm",
-          "got": "(none)",
-          "want": "materials=aluminum"
-        },
-        {
-          "q": "nylon tent",
-          "source": "llm",
-          "got": "(none)",
-          "want": "materials=nylon"
-        },
-        {
-          "q": "rubber cat toy",
-          "source": "llm",
-          "got": "(none)",
-          "want": "materials=rubber"
-        },
-        {
-          "q": "glass baby bottle",
-          "source": "llm",
-          "got": "(none)",
-          "want": "materials=glass"
-        },
-        {
-          "q": "unisex crew neck tee",
-          "source": "llm",
-          "got": "(none)",
-          "want": "gender=unisex"
-        },
-        {
-          "q": "leather bifold wallet",
-          "source": "llm",
-          "got": "exclude_materials=leather",
-          "want": "materials=leather"
+          "got": "price_min=15000",
+          "want": "price_min=15000 colors=navy"
         },
         {
           "q": "black down parka",
@@ -517,16 +487,10 @@
           "want": "colors=black materials=down"
         },
         {
-          "q": "mens nylon hiking pants",
+          "q": "phone case not black",
           "source": "llm",
-          "got": "gender=men",
-          "want": "materials=nylon gender=men"
-        },
-        {
-          "q": "stainless steel screwdriver set",
-          "source": "llm",
-          "got": "(none)",
-          "want": "materials=stainless steel"
+          "got": "colors=black",
+          "want": "exclude_colors=black"
         },
         {
           "q": "rain jacket without nylon",
@@ -537,7 +501,7 @@
         {
           "q": "toothbrush non plastic",
           "source": "llm",
-          "got": "materials=plastic exclude_materials=non-plastic",
+          "got": "materials=plastic",
           "want": "exclude_materials=plastic"
         },
         {
@@ -554,22 +518,59 @@
         }
       ]
     },
+    "search_mappings": {
+      "served": "products_v2",
+      "versions": {
+        "products_v1": {
+          "ndcg10": 0.7365,
+          "mrr": 0.85,
+          "zero_result_rate": 0.025,
+          "ndcg10_by_tier": {
+            "head": 0.9513,
+            "torso": 0.8026,
+            "tail": 0.4407
+          },
+          "bm25_ndcg10": 0.6163,
+          "hybrid_rerank_ndcg10": 0.8194,
+          "changed": [
+            {
+              "q": "wool hiking socks",
+              "tier": "torso",
+              "served": 0.958,
+              "this": 0.5874
+            }
+          ]
+        },
+        "products_v2": {
+          "ndcg10": 0.7458,
+          "mrr": 0.85,
+          "zero_result_rate": 0.025,
+          "ndcg10_by_tier": {
+            "head": 0.9513,
+            "torso": 0.8211,
+            "tail": 0.4407
+          },
+          "bm25_ndcg10": 0.6293,
+          "hybrid_rerank_ndcg10": 0.8246
+        }
+      }
+    },
     "search": {
       "queries": 40,
       "corpus": 400,
-      "ndcg10": 0.7609,
+      "ndcg10": 0.7458,
       "mrr": 0.85,
       "zero_result_rate": 0.025,
-      "ndcg10_over_bm25": 0.1446,
+      "ndcg10_over_bm25": 0.1165,
       "ndcg10_by_tier": {
-        "head": 0.949,
-        "torso": 0.7804,
-        "tail": 0.5714
+        "head": 0.9513,
+        "torso": 0.8211,
+        "tail": 0.4407
       },
       "ablation": {
         "BM25 only": {
-          "ndcg10": 0.6163,
-          "mrr": 0.6613,
+          "ndcg10": 0.6293,
+          "mrr": 0.68,
           "zero_result_rate": 0.2,
           "judged": 40
         },
@@ -580,78 +581,73 @@
           "judged": 40
         },
         "hybrid, min-max (shipped)": {
-          "ndcg10": 0.8135,
-          "mrr": 0.8279,
+          "ndcg10": 0.8284,
+          "mrr": 0.8467,
           "zero_result_rate": 0.0,
           "judged": 40
         },
         "hybrid + rerank, min-max (shipped)": {
-          "ndcg10": 0.8555,
-          "mrr": 0.8621,
+          "ndcg10": 0.8246,
+          "mrr": 0.8363,
           "zero_result_rate": 0.0,
           "judged": 40
         },
         "hybrid, min-max, BM25 floor 0": {
-          "ndcg10": 0.818,
-          "mrr": 0.8342,
+          "ndcg10": 0.8317,
+          "mrr": 0.8467,
           "zero_result_rate": 0.0,
           "judged": 40
         },
         "hybrid + rerank, min-max, BM25 floor 0": {
-          "ndcg10": 0.8555,
-          "mrr": 0.8621,
+          "ndcg10": 0.8251,
+          "mrr": 0.8363,
           "zero_result_rate": 0.0,
           "judged": 40
         },
         "hybrid, l2": {
-          "ndcg10": 0.8173,
-          "mrr": 0.8321,
+          "ndcg10": 0.8327,
+          "mrr": 0.8508,
           "zero_result_rate": 0.0,
           "judged": 40
         },
         "hybrid + rerank, l2": {
-          "ndcg10": 0.8555,
-          "mrr": 0.8621,
+          "ndcg10": 0.8249,
+          "mrr": 0.8363,
           "zero_result_rate": 0.0,
           "judged": 40
         },
         "hybrid, z-score": {
-          "ndcg10": 0.806,
-          "mrr": 0.8321,
+          "ndcg10": 0.8274,
+          "mrr": 0.8446,
           "zero_result_rate": 0.0,
           "judged": 40
         },
         "hybrid + rerank, z-score": {
-          "ndcg10": 0.8555,
-          "mrr": 0.8621,
+          "ndcg10": 0.8191,
+          "mrr": 0.8321,
           "zero_result_rate": 0.0,
           "judged": 40
         },
         "hybrid, RRF (rank 60)": {
-          "ndcg10": 0.8176,
-          "mrr": 0.8342,
+          "ndcg10": 0.829,
+          "mrr": 0.8467,
           "zero_result_rate": 0.0,
           "judged": 40
         },
         "hybrid + rerank, RRF (rank 60)": {
-          "ndcg10": 0.8555,
-          "mrr": 0.8621,
+          "ndcg10": 0.8251,
+          "mrr": 0.8363,
           "zero_result_rate": 0.0,
           "judged": 40
         },
         "hybrid + rerank + parsed filters (shipped)": {
-          "ndcg10": 0.7609,
+          "ndcg10": 0.7458,
           "mrr": 0.85,
           "zero_result_rate": 0.025,
           "judged": 40
         }
       },
       "worst": [
-        {
-          "q": "leather bifold wallet",
-          "tier": "torso",
-          "ndcg10": 0
-        },
         {
           "q": "black down parka",
           "tier": "torso",
@@ -661,6 +657,11 @@
           "q": "toothbrush non plastic",
           "tier": "tail",
           "ndcg10": 0.0469
+        },
+        {
+          "q": "phone case not black",
+          "tier": "tail",
+          "ndcg10": 0.0677
         },
         {
           "q": "black diamond shoes",
@@ -683,9 +684,9 @@
           "ndcg10": 0.3148
         },
         {
-          "q": "wool hiking socks",
-          "tier": "torso",
-          "ndcg10": 0.5874
+          "q": "sleping bag",
+          "tier": "tail",
+          "ndcg10": 0.5351
         },
         {
           "q": "polyester running shorts",
@@ -693,9 +694,9 @@
           "ndcg10": 0.6639
         },
         {
-          "q": "rain jacket",
-          "tier": "head",
-          "ndcg10": 0.7041
+          "q": "women's rain jacket",
+          "tier": "torso",
+          "ndcg10": 0.6994
         }
       ]
     }
@@ -745,25 +746,25 @@
     },
     {
       "metric": "parse.exact_match",
-      "value": 0.65,
+      "value": 0.8,
       "gate": ">= 0.75",
-      "passed": false
+      "passed": true
     },
     {
       "metric": "parse.slot_f1",
-      "value": 0.6275,
+      "value": 0.7719,
       "gate": ">= 0.9",
       "passed": false
     },
     {
       "metric": "search.ndcg10",
-      "value": 0.7609,
+      "value": 0.7458,
       "gate": ">= 0.72",
       "passed": true
     },
     {
       "metric": "search.ndcg10_over_bm25",
-      "value": 0.1446,
+      "value": 0.1165,
       "gate": ">= 0.08",
       "passed": true
     },

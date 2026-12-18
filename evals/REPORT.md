@@ -1,6 +1,6 @@
 # Shelfsense eval report (dev split)
 
-replay run, 2026-11-04 04:38 UTC. Enrichment model `qwen2.5:7b-instruct` (enrich/2), query model `qwen2.5:3b-instruct` (query/1), taxonomy 2021-09-21.
+live run, 2026-12-18 20:55 UTC. Enrichment model `qwen2.5:7b-instruct` (enrich/2), query model `qwen3.5:2b-q4_K_M` (query/1), taxonomy 2021-09-21.
 
 Written by `evals/run.py`; the numbers are in `evals/results/dev.json`.
 
@@ -15,16 +15,14 @@ Written by `evals/run.py`; the numbers are in `evals/results/dev.json`.
 | enrichment.ungrounded_rate | 0.0458 | <= 0.05 | pass |
 | enrichment.schema_validity | 0.9964 | >= 0.98 | pass |
 | enrichment.products_per_hour | 629 | >= 400 | pass |
-| parse.exact_match | 0.7625 | >= 0.75 | pass |
-| parse.slot_f1 | 0.6567 | >= 0.9 | **miss** |
-| search.ndcg10 | 0.8235 | >= 0.72 | pass |
-| search.ndcg10_over_bm25 | 0.1112 | >= 0.08 | pass |
-| search.zero_result_rate | 0.0375 | <= 0.02 | **miss** |
+| parse.exact_match | 0.875 | >= 0.75 | pass |
+| parse.slot_f1 | 0.8267 | >= 0.9 | **miss** |
+| search.ndcg10 | 0.829 | >= 0.72 | pass |
+| search.ndcg10_over_bm25 | 0.1167 | >= 0.08 | pass |
+| search.zero_result_rate | 0.025 | <= 0.02 | **miss** |
 | latency.rules_p95_ms | 2110 | <= 150 | **miss** |
 | latency.llm_p95_ms | 3630 | <= 3000 | **miss** |
 | latency.cache_p95_ms | 1876 | <= 180 | **miss** |
-
-Against the baseline: no drop over 1.5 points.
 
 ## Enrichment (280 products)
 
@@ -111,46 +109,37 @@ Top confused leaf pairs:
 
 ## Query parsing (80 queries)
 
-Exact match (all filters right) 0.762, slot F1 0.657, keyword F1 0.943. Fast path 52.5%, degraded 0.0% ({'llm': 38, 'rules': 42}). Model time p50 0 ms, p95 1280 ms; on the model path p50 1223 ms, p95 1440 ms.
+Exact match (all filters right) 0.875, slot F1 0.827, keyword F1 0.936. Fast path 52.5%, degraded 0.0% ({'llm': 38, 'rules': 42}). Model time p50 0 ms, p95 1404 ms; on the model path p50 1359 ms, p95 1536 ms.
 
 | Slot | F1 | TP | FP | FN |
 |---|---:|---:|---:|---:|
-| colors | 0.875 | 7 | 2 | 0 |
+| colors | 0.714 | 5 | 2 | 2 |
 | exclude_colors | 0.000 | 0 | 0 | 0 |
-| materials | 0.320 | 4 | 2 | 15 |
-| exclude_materials | 0.400 | 1 | 1 | 2 |
+| materials | 0.895 | 17 | 2 | 2 |
+| exclude_materials | 0.000 | 0 | 0 | 3 |
 | price_min | 0.000 | 0 | 0 | 0 |
 | price_max | 1.000 | 3 | 0 | 0 |
 | gender | 1.000 | 5 | 0 | 0 |
-| size | 0.800 | 2 | 1 | 0 |
+| size | 0.500 | 1 | 1 | 1 |
 
 Wrong parses:
 
 | Query | Source | Got | Wanted |
 |---|---|---|---|
 | mesh office chair under $200 | llm | price_max=20000 | price_max=20000 materials=mesh |
-| stainless steel water bottle | llm | exclude_materials=stainless steel | materials=stainless steel |
-| silicone phone case | llm | (none) | materials=silicone |
-| wood bookcase | llm | (none) | materials=wood |
-| glass coffee table | llm | (none) | materials=glass |
-| canvas backpack | llm | (none) | materials=canvas |
-| down sleeping bag | llm | (none) | materials=down |
+| yellow cordless drill | llm | (none) | colors=yellow |
 | wooden prayer beads | rules | (none) | materials=wood |
-| leather luggage tag | llm | (none) | materials=leather |
-| aluminum suitcase | llm | (none) | materials=aluminum |
-| rubber yoga mat | llm | (none) | materials=rubber |
-| nylon safety gloves | llm | (none) | materials=nylon |
-| wood drum sticks | llm | (none) | materials=wood |
-| bamboo knitting needles | llm | (none) | materials=bamboo |
+| gold binoculars | llm | (none) | colors=gold |
+| safety gloves size XXL | llm | size=US XXL | size=alpha XXL |
 | office chair no leather | llm | materials=leather | exclude_materials=leather |
 | water bottle not plastic | llm | materials=plastic | exclude_materials=plastic |
-| 26 cm cast iron pan | llm | size=US 26 | materials=cast iron |
+| coffee table no glass | llm | (none) | exclude_materials=glass |
 | red wing boots | llm | colors=red | (none) |
 | pink floyd vinyl | llm | colors=pink | (none) |
 
 ## Search (80 queries over 400 golden products)
 
-nDCG@10 by tier: {'head': 0.9789, 'torso': 0.8252, 'tail': 0.5672}.
+nDCG@10 by tier: {'head': 0.9789, 'torso': 0.8309, 'tail': 0.5813}.
 
 | Configuration | nDCG@10 | MRR | Zero results |
 |---|---:|---:|---:|
@@ -166,36 +155,38 @@ nDCG@10 by tier: {'head': 0.9789, 'torso': 0.8252, 'tail': 0.5672}.
 | hybrid + rerank, z-score | 0.8782 | 0.8645 | 0.0% |
 | hybrid, RRF (rank 60) | 0.8786 | 0.8828 | 0.0% |
 | hybrid + rerank, RRF (rank 60) | 0.8779 | 0.8645 | 0.0% |
-| hybrid + rerank + parsed filters (shipped) | 0.8235 | 0.8875 | 3.8% |
+| hybrid + rerank + parsed filters (shipped) | 0.8290 | 0.9004 | 2.5% |
 
 Lowest nDCG@10 (shipped configuration):
 
 | Query | Tier | nDCG@10 |
 |---|---|---:|
 | backpak for kids | tail | 0.000 |
-| 26 cm cast iron pan | tail | 0.000 |
 | red wing boots | tail | 0.000 |
 | pink floyd vinyl | tail | 0.000 |
 | office chair no leather | tail | 0.076 |
-| stainless steel water bottle | torso | 0.087 |
 | water bottle not plastic | tail | 0.087 |
 | bag to carry a laptop and books | tail | 0.253 |
 | mens hiking boots size 10 | torso | 0.471 |
 | teliscope | tail | 0.493 |
+| raincoat womens | tail | 0.535 |
+| yellow cordless drill | torso | 0.593 |
 
 ## Index versions (served: `products_v2`)
 
 | Version | nDCG@10 (shipped path) | MRR | Zero results | BM25 only | Hybrid + rerank | Head / torso / tail |
 |---|---:|---:|---:|---:|---:|---|
-| `products_v1` | 0.8225 | 0.8875 | 3.8% | 0.7103 | 0.8754 | 0.977 / 0.825 / 0.567 |
-| `products_v2` | 0.8235 | 0.8875 | 3.8% | 0.7123 | 0.8780 | 0.979 / 0.825 / 0.567 |
+| `products_v1` | 0.8275 | 0.9004 | 2.5% | 0.7103 | 0.8760 | 0.977 / 0.830 / 0.580 |
+| `products_v2` | 0.8290 | 0.9004 | 2.5% | 0.7123 | 0.8780 | 0.979 / 0.831 / 0.581 |
 
-Queries whose nDCG@10 moved on `products_v1` (2):
+Queries whose nDCG@10 moved on `products_v1` (4):
 
 | Query | Tier | `products_v2` | `products_v1` |
 |---|---|---:|---:|
 | backpack | head | 0.950 | 0.892 |
-| water bottle | head | 1.000 | 0.984 |
+| coffee table no glass | tail | 0.922 | 0.898 |
+| wooden prayer beads | torso | 0.984 | 0.962 |
+| skillet | head | 1.000 | 0.990 |
 
 ## Search latency (1000 searches on the catalog, live)
 

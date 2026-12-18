@@ -1,6 +1,6 @@
 # Shelfsense eval report (test split)
 
-live run, 2026-11-03 10:10 UTC. Enrichment model `qwen2.5:7b-instruct` (enrich/2), query model `qwen2.5:3b-instruct` (query/1), taxonomy 2021-09-21.
+live run, 2026-12-18 20:56 UTC. Enrichment model `qwen2.5:7b-instruct` (enrich/2), query model `qwen3.5:2b-q4_K_M` (query/1), taxonomy 2021-09-21.
 
 Written by `evals/run.py`; the numbers are in `evals/results/test.json`.
 
@@ -15,10 +15,10 @@ Written by `evals/run.py`; the numbers are in `evals/results/test.json`.
 | enrichment.ungrounded_rate | 0.0406 | <= 0.05 | pass |
 | enrichment.schema_validity | 1 | >= 0.98 | pass |
 | enrichment.products_per_hour | 743 | >= 400 | pass |
-| parse.exact_match | 0.65 | >= 0.75 | **miss** |
-| parse.slot_f1 | 0.6275 | >= 0.9 | **miss** |
-| search.ndcg10 | 0.7609 | >= 0.72 | pass |
-| search.ndcg10_over_bm25 | 0.1446 | >= 0.08 | pass |
+| parse.exact_match | 0.8 | >= 0.75 | pass |
+| parse.slot_f1 | 0.7719 | >= 0.9 | **miss** |
+| search.ndcg10 | 0.7458 | >= 0.72 | pass |
+| search.ndcg10_over_bm25 | 0.1165 | >= 0.08 | pass |
 | search.zero_result_rate | 0.025 | <= 0.02 | **miss** |
 
 ## Enrichment (120 products)
@@ -94,69 +94,76 @@ Top confused leaf pairs:
 
 ## Query parsing (40 queries)
 
-Exact match (all filters right) 0.650, slot F1 0.627, keyword F1 0.905. Fast path 35.0%, degraded 0.0% ({'llm': 26, 'rules': 14}). Model time p50 1214 ms, p95 1322 ms; on the model path p50 1230 ms, p95 1391 ms.
+Exact match (all filters right) 0.800, slot F1 0.772, keyword F1 0.944. Fast path 35.0%, degraded 0.0% ({'llm': 26, 'rules': 14}). Model time p50 1350 ms, p95 1417 ms; on the model path p50 1360 ms, p95 1498 ms.
 
 | Slot | F1 | TP | FP | FN |
 |---|---:|---:|---:|---:|
-| colors | 0.909 | 5 | 1 | 0 |
-| exclude_colors | 1.000 | 1 | 0 | 0 |
-| materials | 0.400 | 4 | 3 | 9 |
-| exclude_materials | 0.000 | 0 | 2 | 3 |
+| colors | 0.727 | 4 | 2 | 1 |
+| exclude_colors | 0.000 | 0 | 0 | 1 |
+| materials | 0.857 | 12 | 3 | 1 |
+| exclude_materials | 0.000 | 0 | 0 | 3 |
 | price_min | 1.000 | 1 | 0 | 0 |
 | price_max | 1.000 | 2 | 0 | 0 |
-| gender | 0.800 | 2 | 0 | 1 |
-| size | 1.000 | 1 | 0 | 0 |
+| gender | 1.000 | 3 | 0 | 0 |
+| size | 0.000 | 0 | 1 | 1 |
 
 Wrong parses:
 
 | Query | Source | Got | Wanted |
 |---|---|---|---|
-| bamboo toothbrush | llm | (none) | materials=bamboo |
-| aluminum tripod | llm | (none) | materials=aluminum |
-| nylon tent | llm | (none) | materials=nylon |
-| rubber cat toy | llm | (none) | materials=rubber |
-| glass baby bottle | llm | (none) | materials=glass |
-| unisex crew neck tee | llm | (none) | gender=unisex |
-| leather bifold wallet | llm | exclude_materials=leather | materials=leather |
+| navy rain jacket size XL | llm | colors=navy size=US XL | colors=navy size=alpha XL |
+| navy suitcase over $150 | llm | price_min=15000 | price_min=15000 colors=navy |
 | black down parka | llm | colors=black | colors=black materials=down |
-| mens nylon hiking pants | llm | gender=men | materials=nylon gender=men |
-| stainless steel screwdriver set | llm | (none) | materials=stainless steel |
+| phone case not black | llm | colors=black | exclude_colors=black |
 | rain jacket without nylon | llm | materials=nylon | exclude_materials=nylon |
-| toothbrush non plastic | llm | materials=plastic exclude_materials=non-plastic | exclude_materials=plastic |
+| toothbrush non plastic | llm | materials=plastic | exclude_materials=plastic |
 | dog collar not leather | llm | materials=leather | exclude_materials=leather |
 | black diamond shoes | llm | colors=black | (none) |
 
 ## Search (40 queries over 400 golden products)
 
-nDCG@10 by tier: {'head': 0.949, 'torso': 0.7804, 'tail': 0.5714}.
+nDCG@10 by tier: {'head': 0.9513, 'torso': 0.8211, 'tail': 0.4407}.
 
 | Configuration | nDCG@10 | MRR | Zero results |
 |---|---:|---:|---:|
-| BM25 only | 0.6163 | 0.6613 | 20.0% |
+| BM25 only | 0.6293 | 0.6800 | 20.0% |
 | vector only | 0.8218 | 0.8467 | 0.0% |
-| hybrid, min-max (shipped) | 0.8135 | 0.8279 | 0.0% |
-| hybrid + rerank, min-max (shipped) | 0.8555 | 0.8621 | 0.0% |
-| hybrid, min-max, BM25 floor 0 | 0.8180 | 0.8342 | 0.0% |
-| hybrid + rerank, min-max, BM25 floor 0 | 0.8555 | 0.8621 | 0.0% |
-| hybrid, l2 | 0.8173 | 0.8321 | 0.0% |
-| hybrid + rerank, l2 | 0.8555 | 0.8621 | 0.0% |
-| hybrid, z-score | 0.8060 | 0.8321 | 0.0% |
-| hybrid + rerank, z-score | 0.8555 | 0.8621 | 0.0% |
-| hybrid, RRF (rank 60) | 0.8176 | 0.8342 | 0.0% |
-| hybrid + rerank, RRF (rank 60) | 0.8555 | 0.8621 | 0.0% |
-| hybrid + rerank + parsed filters (shipped) | 0.7609 | 0.8500 | 2.5% |
+| hybrid, min-max (shipped) | 0.8284 | 0.8467 | 0.0% |
+| hybrid + rerank, min-max (shipped) | 0.8246 | 0.8363 | 0.0% |
+| hybrid, min-max, BM25 floor 0 | 0.8317 | 0.8467 | 0.0% |
+| hybrid + rerank, min-max, BM25 floor 0 | 0.8251 | 0.8363 | 0.0% |
+| hybrid, l2 | 0.8327 | 0.8508 | 0.0% |
+| hybrid + rerank, l2 | 0.8249 | 0.8363 | 0.0% |
+| hybrid, z-score | 0.8274 | 0.8446 | 0.0% |
+| hybrid + rerank, z-score | 0.8191 | 0.8321 | 0.0% |
+| hybrid, RRF (rank 60) | 0.8290 | 0.8467 | 0.0% |
+| hybrid + rerank, RRF (rank 60) | 0.8251 | 0.8363 | 0.0% |
+| hybrid + rerank + parsed filters (shipped) | 0.7458 | 0.8500 | 2.5% |
 
 Lowest nDCG@10 (shipped configuration):
 
 | Query | Tier | nDCG@10 |
 |---|---|---:|
-| leather bifold wallet | torso | 0.000 |
 | black down parka | torso | 0.000 |
 | toothbrush non plastic | tail | 0.047 |
+| phone case not black | tail | 0.068 |
 | black diamond shoes | tail | 0.098 |
 | rain jacket without nylon | tail | 0.121 |
 | dog collar not leather | tail | 0.179 |
 | binoculers | tail | 0.315 |
-| wool hiking socks | torso | 0.587 |
+| sleping bag | tail | 0.535 |
 | polyester running shorts | torso | 0.664 |
-| rain jacket | head | 0.704 |
+| women's rain jacket | torso | 0.699 |
+
+## Index versions (served: `products_v2`)
+
+| Version | nDCG@10 (shipped path) | MRR | Zero results | BM25 only | Hybrid + rerank | Head / torso / tail |
+|---|---:|---:|---:|---:|---:|---|
+| `products_v1` | 0.7365 | 0.8500 | 2.5% | 0.6163 | 0.8194 | 0.951 / 0.803 / 0.441 |
+| `products_v2` | 0.7458 | 0.8500 | 2.5% | 0.6293 | 0.8246 | 0.951 / 0.821 / 0.441 |
+
+Queries whose nDCG@10 moved on `products_v1` (1):
+
+| Query | Tier | `products_v2` | `products_v1` |
+|---|---|---:|---:|
+| wool hiking socks | torso | 0.958 | 0.587 |
