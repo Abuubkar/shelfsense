@@ -486,3 +486,13 @@ What each slice ran into: the problem, what we did, why, and the alternatives.
   its memory for its keep-alive after the run.
 - **What we did.** A live sweep now unloads everything when it finishes.
 
+## Slice 10: query model qwen3.5:2b
+
+### A partial live run keeps sections it didn't run
+
+- **Problem.** The eval ran live with `--only parse,search` (the enrichment model didn't change), so
+  `evals/results/{dev,test}.json` carry enrichment from the last full run and dev's `latency.*` from the last
+  latency run, which used qwen2.5:3b. The dev report's latency misses are that run's, not this model's.
+- **What we did.** Said so in ADR 0023 instead of running the 45-minute latency eval: the parse timings already
+  measure the model path (~0.1 s slower at p50).
+

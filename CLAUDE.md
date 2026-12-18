@@ -24,7 +24,7 @@ uv run python scripts/init_aws.py            # feeds bucket, enrich and index qu
 make taxonomy                                # only to fetch a new release; 2021-09-21 is committed
 uv run python scripts/load_taxonomy.py       # embeds 5,595 taxonomy paths (~1 min on CPU); a rerun is a no-op
 ollama pull qwen2.5:7b-instruct              # once; Ollama runs natively on the Mac, not in Docker
-ollama pull qwen2.5:3b-instruct              # once; the query-parsing model
+ollama pull qwen3.5:2b-q4_K_M                # once; the query-parsing model (ADR 0023)
 uv run uvicorn shelfsense_api.main:app --port 8020
 uv run python -m shelfsense_worker_enrich    # one per Ollama; LLM_MAX_CONCURRENCY = OLLAMA_NUM_PARALLEL
 uv run python -m shelfsense_worker_index

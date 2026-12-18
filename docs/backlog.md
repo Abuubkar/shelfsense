@@ -114,7 +114,7 @@ Improvements found and deliberately not done yet, with the suggested fix and its
     p = 0.049 over 80), slot F1 0.827 vs 0.657 (both still under the 0.90 gate), model-path p50 / p95 1.35 / 1.52 s
     (the 3B: 1.22 / 1.44 s), no degraded parses. It fixes materials (slot F1 0.32 → 0.89: "wood bookcase", "glass
     coffee table") and loses some colours (0.88 → 0.71) and sizes (0.80 → 0.50: "size=US XXL" for an alpha size).
-    Before switching: `make eval LIVE=1` with `QUERY_MODEL=qwen3.5:2b-q4_K_M` and a test-split report.
+    Done in slice 10 (ADR 0023): confirmed on dev and test, now the default.
     qwen3.5:4b-q4_K_M timed out on all 38 parses that reached the model (p50 2.51 s), so it isn't an option under
     this limit.
   - *Not run: qwen2.5:14b.* ~9 GB of 4-bit weights against ~7 GB free on this 16 GB Mac with the containers up.

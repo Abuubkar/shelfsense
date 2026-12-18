@@ -40,7 +40,7 @@ class Settings(BaseSettings):
 
     # Query understanding is user-facing: a small model, a short context, and a hard time limit after which
     # search runs without the parse (docs/adr/0014).
-    query_model: str = "qwen2.5:3b-instruct"
+    query_model: str = "qwen3.5:2b-q4_K_M"  # ADR 0023
     query_num_ctx: int = 2048
     query_timeout_s: float = 2.5
     # Long enough that the model stays loaded between shoppers' queries; a cold load takes longer than the limit.
