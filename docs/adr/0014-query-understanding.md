@@ -5,6 +5,11 @@ date: 2026-11-02
 
 # Query understanding: rules first, a small model under a time limit, cache, degrade
 
+> **Update, 2026-12-19:** The slice 9 sweep (evals/SWEEP.md) found a better small model under the same 2.5 s limit:
+> qwen3.5:2b-q4_K_M, exact match 0.875 vs qwen2.5:3b's 0.762 (McNemar p = 0.049), p95 1.5 s. Calls now send
+> `think=False`. The default stays qwen2.5:3b-instruct until a full eval and a test-split report confirm it
+> (docs/backlog.md).
+
 **Chosen** (`query.py`, used by `service.search_page`):
 
 1. **Rules fast path.** A query with no price, size, colour, gender, material or negation words ("hiking boots",

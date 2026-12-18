@@ -39,6 +39,9 @@ QUERY_MODELS = [
     ("qwen2.5:7b-instruct", "qwen2.5:7b-instruct", None),
     # The 7B mostly runs past the production limit, which hides its parse quality; this row measures it.
     ("qwen2.5:7b-instruct, no time limit", "qwen2.5:7b-instruct", 30.0),
+    # Newer small models (model-bench quick test, 2026-12-18); pinned quant tags, thinking off (llm._ollama).
+    ("qwen3.5:2b-q4_K_M", "qwen3.5:2b-q4_K_M", None),
+    ("qwen3.5:4b-q4_K_M", "qwen3.5:4b-q4_K_M", None),
 ]
 # Named in the plan but not run, with the reason (shown in the report).
 SKIPPED = {
@@ -186,6 +189,8 @@ async def main() -> None:
             await run_model("parse", "parse", label, model, cassette, lambda c: eval_parse(queries, c))
         settings.query_model, settings.query_timeout_s = default_query, default_timeout
         llm.stop_cassette()
+    if asked:  # leave nothing loaded: on a 16 GB Mac the last model would hold its memory for its keep-alive
+        await unload_all(client)
     await search.client().close()
 
     result["paired"] = {

@@ -109,6 +109,14 @@ Improvements found and deliberately not done yet, with the suggested fix and its
     with material and brand examples (item above) on the 3B, then re-run `make sweep`. If the 7B's quality is
     still wanted, it could pre-parse the most frequent queries offline into the Redis cache (31% of the latency
     run's searches were cache hits), keeping the 3B for the live path.
+  - *Query parsing, slice 9 (2026-12-19): qwen3.5:2b-q4_K_M is the candidate to replace qwen2.5:3b.* Under the
+    2.5 s limit it reached exact match 0.875 vs 0.762 (13 queries only it got right, 4 only the 3B did, McNemar
+    p = 0.049 over 80), slot F1 0.827 vs 0.657 (both still under the 0.90 gate), model-path p50 / p95 1.35 / 1.52 s
+    (the 3B: 1.22 / 1.44 s), no degraded parses. It fixes materials (slot F1 0.32 → 0.89: "wood bookcase", "glass
+    coffee table") and loses some colours (0.88 → 0.71) and sizes (0.80 → 0.50: "size=US XXL" for an alpha size).
+    Before switching: `make eval LIVE=1` with `QUERY_MODEL=qwen3.5:2b-q4_K_M` and a test-split report.
+    qwen3.5:4b-q4_K_M timed out on all 38 parses that reached the model (p50 2.51 s), so it isn't an option under
+    this limit.
   - *Not run: qwen2.5:14b.* ~9 GB of 4-bit weights against ~7 GB free on this 16 GB Mac with the containers up.
     Worth a run on a 32 GB machine or a GPU host before slice 7 sizes production.
 - **Open PITs cap search throughput** (found by slice 7's perf-smoke). Every first-page search that has more pages
